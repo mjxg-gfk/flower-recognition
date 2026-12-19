@@ -1,0 +1,34 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# ---------- 模型权重（体积大，请从 Release 下载） ----------
+*.pth
+
+# ---------- 数据集与运行时文件 ----------
+flower_images/
+flower_images_split/
+images/
+uploads/
+
+# ---------- 前端依赖与构建产物 ----------
+frontend/node_modules/
+frontend/dist/
+
+# ---------- 打包产物 ----------
+dist/
+build/
+
+# ---------- 提交包 / 压缩包 ----------
+提交/
+*.zip
+
+# ---------- 编辑器与临时文件 ----------
+.idea/
+.vscode/
+.screenshots/
+*.log
+Thumbs.db

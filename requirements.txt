@@ -1,0 +1,24 @@
+# 花卉识别系统 - 运行依赖
+# 安装：pip install -r requirements.txt
+
+# 深度学习（训练与推理）
+torch
+torchvision
+
+# Web 服务（11.serve_api_mysql.py）
+fastapi
+uvicorn
+python-multipart
+
+# 数据库（MySQL）
+sqlalchemy
+pymysql
+
+# 图像与数据处理
+pillow
+numpy
+tqdm
+
+# 其他
+requests
+matplotlib
