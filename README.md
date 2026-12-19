@@ -10,6 +10,14 @@
 
 下载后放到**项目根目录**（与 `11.serve_api_mysql.py` 同级）即可，服务启动时会自动加载；也可用环境变量 `FLOWER_MODEL` 指定其他模型路径。
 
+## 训练数据（仅复现训练时需要）
+
+需要重新训练时，从 Release 下载数据集 `flower-images.zip`（101 MB，718 张五类原始图片）：
+
+<https://github.com/mjxg-gfk/flower-recognition/releases/download/v1.0/flower-images.zip>
+
+解压后把 `flower_images/` 放到项目根目录，执行 `python 2.split_data.py` 切分成 8:1:1，再运行训练脚本即可；只做识别演示则无需下载。
+
 ## 快速开始
 
 ```bash
