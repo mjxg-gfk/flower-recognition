@@ -3,7 +3,15 @@
   <div v-if="!user" class="login-wrap">
     <form class="login-card" @submit.prevent="doLogin">
       <h1>花卉识别系统</h1>
-      <p class="muted">登录后使用：管理员进入管理端，普通用户进入用户端</p>
+      <p class="muted">登录后按账号角色进入不同界面</p>
+      <div class="login-roles">
+        <span class="login-role login-role-admin">
+          <b>管理员</b>深色管理控制台：全局记录 / 用户管理 / 统计导出
+        </span>
+        <span class="login-role login-role-user">
+          <b>普通用户</b>花卉主题用户端：识别 / 图鉴 / 百科 / 我的记录
+        </span>
+      </div>
       <label class="field">
         <span>用户名</span>
         <input v-model.trim="loginForm.username" autocomplete="username" placeholder="请输入用户名">
@@ -21,35 +29,49 @@
   </div>
 
   <!-- ============ 主界面 ============ -->
-  <div v-else class="page">
-    <header class="hero">
+  <div v-else class="page" :class="isAdmin ? 'admin-mode' : 'user-mode'">
+    <header class="hero" :class="{ 'hero-admin': isAdmin }">
       <div>
         <h1>
-          花卉识别系统
-          <span class="chip">{{ isAdmin ? '管理端' : '用户端' }}</span>
+          <span class="role-mark" :class="isAdmin ? 'role-mark-admin' : 'role-mark-user'" aria-hidden="true"></span>
+          {{ isAdmin ? '花卉识别系统 · 管理控制台' : '花卉识别系统' }}
+          <span class="chip" :class="isAdmin ? 'chip-admin' : 'chip-user'">
+            {{ isAdmin ? 'ADMIN 管理端' : 'USER 用户端' }}
+          </span>
         </h1>
         <p class="sub">
-          {{ isAdmin ? '管理端：查看全部记录、管理账号与识别统计' : '用户端：上传或拍照识别，记录只保存在你自己的历史里' }}
+          {{ isAdmin ? '全局视图：可查看所有用户的识别记录、管理账号、导出全局统计；此处的操作会影响所有用户。' : '前台视图：上传或拍照识别，记录只保存在你自己的历史里。' }}
         </p>
       </div>
       <div class="hero-right">
         <span class="status" :class="healthClass">{{ healthText }}</span>
-        <span class="userchip">
+        <span class="userchip" :class="{ 'userchip-admin': isAdmin }">
+          <span class="avatar" aria-hidden="true">{{ (user.username || '?').slice(0, 1).toUpperCase() }}</span>
           {{ user.username }}（{{ user.role_label }}）
           <button class="link" @click="logout">退出</button>
         </span>
       </div>
     </header>
 
+    <!-- 管理端专属提示条：与用户端形成明显区隔 -->
+    <div v-if="isAdmin" class="admin-strip">
+      <span class="admin-strip-tag">管理员模式</span>
+      <span>当前展示的是全局数据：记录为全部用户、统计为全局汇总；执行「清空记录」「删除用户」等操作前请先确认。</span>
+      <button class="link" @click="switchNav('overview')">返回管理概览 →</button>
+    </div>
+
     <!-- 顶部导航标签栏 -->
-    <nav class="nav-bar">
+    <nav class="nav-bar" :class="{ 'nav-bar-admin': isAdmin }">
       <button
         v-for="t in navItems"
         :key="t.key"
         class="nav-tab"
-        :class="{ active: nav === t.key }"
+        :class="{ active: nav === t.key, 'nav-tab-admin': t.adminOnly }"
         @click="switchNav(t.key)"
-      >{{ t.label }}</button>
+      >
+        {{ t.label }}
+        <span v-if="t.adminOnly" class="nav-tag">管理</span>
+      </button>
     </nav>
 
     <main v-if="nav === 'recognize'" class="grid">
@@ -552,6 +574,83 @@
       </div>
     </section>
 
+    <!-- 管理概览（仅管理员，用户端没有这一页） -->
+    <section v-if="isAdmin && nav === 'overview'" class="admin-dash">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span>账号总数</span>
+          <strong>{{ users.length }}</strong>
+          <em>含管理员 {{ adminCount }} 个</em>
+        </div>
+        <div class="kpi">
+          <span>全局识别次数</span>
+          <strong>{{ stats.total_records }}</strong>
+          <em>全部用户累计</em>
+        </div>
+        <div class="kpi">
+          <span>平均置信度</span>
+          <strong>{{ avgConfidence }}</strong>
+          <em>按记录条数加权</em>
+        </div>
+        <div class="kpi">
+          <span>覆盖类别</span>
+          <strong>{{ stats.classes.length }} / 5</strong>
+          <em>已有识别记录的类别</em>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>全局分类分布</h2>
+          <span class="muted">共 {{ stats.total_records }} 条识别记录</span>
+        </div>
+        <div v-if="stats.classes.length" class="dist">
+          <div v-for="s in stats.classes" :key="s.class" class="dist-row">
+            <span class="dist-name">{{ s.name_cn }}</span>
+            <div class="dist-bar"><i :style="{ width: distWidth(s.count) }"></i></div>
+            <span class="dist-num">{{ s.count }} 条</span>
+            <span class="muted small">平均 {{ (s.avg_confidence * 100).toFixed(1) }}%</span>
+          </div>
+        </div>
+        <p v-else class="muted">暂无识别记录，可先到「识别工具」里试一张。</p>
+        <div class="admin-actions">
+          <button class="btn ghost small" @click="switchNav('stats')">完整统计</button>
+          <button class="btn ghost small" @click="switchNav('records')">全部记录</button>
+          <button class="btn ghost small" @click="switchNav('users')">用户管理</button>
+          <button class="btn ghost small" @click="exportCsv">导出 CSV</button>
+          <button class="btn ghost small" @click="refresh">刷新数据</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>最近活动</h2>
+          <span class="muted">全部用户 · 最近 5 条</span>
+        </div>
+        <table v-if="records.length">
+          <thead>
+            <tr>
+              <th>时间</th>
+              <th>用户</th>
+              <th>花卉</th>
+              <th>置信度</th>
+              <th>耗时</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in records.slice(0, 5)" :key="r.id">
+              <td>{{ r.created_at }}</td>
+              <td>{{ r.username }}</td>
+              <td>{{ r.name_cn }}（{{ r.class }}）</td>
+              <td>{{ (r.confidence * 100).toFixed(2) }}%</td>
+              <td>{{ r.elapsed_ms }} ms</td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-else class="muted">暂无识别记录。</p>
+      </section>
+    </section>
+
     <!-- 分类统计 -->
     <section v-if="nav === 'stats'" class="card">
       <div class="card-head">
@@ -716,11 +815,11 @@
       <p v-if="pwdMessage" class="ok-text">{{ pwdMessage }}</p>
     </section>
 
-    <!-- 用户管理（仅管理员） -->
-    <section v-if="isAdmin && nav === 'settings'" class="card">
+    <!-- 用户管理（管理端专属页面） -->
+    <section v-if="isAdmin && nav === 'users'" class="card">
       <div class="card-head">
         <h2>用户管理</h2>
-        <span class="muted">共 {{ users.length }} 个账号</span>
+        <span class="muted">共 {{ users.length }} 个账号 · 普通用户看不到本页面</span>
       </div>
       <form class="inline-form" @submit.prevent="createUser">
         <input v-model.trim="newUser.username" placeholder="用户名（至少 3 位）">
@@ -764,7 +863,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import axios from 'axios'
 import xilianImg from './assets/xilian_chibi.png'   // 昔涟 Q 版吉祥物（识别框装饰）
 
@@ -792,6 +891,8 @@ const saveAuth = (data) => {
   user.value = data.user
   localStorage.setItem(TOKEN_KEY, data.token)
   localStorage.setItem(USER_KEY, JSON.stringify(data.user))
+  // 登录后按角色进入各自的首页（切换账号时也能纠正上一个角色留下的页面）
+  nav.value = data.user?.role === 'admin' ? 'overview' : 'recognize'
 }
 
 const clearAuth = () => {
@@ -803,6 +904,7 @@ const clearAuth = () => {
   stats.total_records = 0
   stats.classes = []
   users.value = []
+  nav.value = 'recognize'
 }
 
 const doLogin = async () => {
@@ -863,24 +965,56 @@ const result = ref(null)
 const batchResults = ref([])
 
 // ===== 顶部导航标签栏 =====
+// 管理端与用户端使用两套标签：管理端以「管理概览 / 用户管理」开头，用户端以「图片识别」开头
 const nav = ref('recognize')
-const navItems = [
-  { key: 'recognize', label: '图片识别' },
-  { key: 'gallery', label: '花卉图鉴' },
-  { key: 'ency', label: '花卉百科' },
-  { key: 'garden', label: '花园助手' },
-  { key: 'stats', label: '分类统计' },
-  { key: 'records', label: '识别记录' },
-  { key: 'help', label: '帮助' },
-  { key: 'settings', label: '设置' }
-]
+const navItems = computed(() => (
+  isAdmin.value
+    ? [
+        { key: 'overview', label: '管理概览', adminOnly: true },
+        { key: 'users', label: '用户管理', adminOnly: true },
+        { key: 'stats', label: '全局统计' },
+        { key: 'records', label: '全部记录' },
+        { key: 'recognize', label: '识别工具' },
+        { key: 'gallery', label: '花卉图鉴' },
+        { key: 'ency', label: '花卉百科' },
+        { key: 'settings', label: '账号设置' }
+      ]
+    : [
+        { key: 'recognize', label: '图片识别' },
+        { key: 'gallery', label: '花卉图鉴' },
+        { key: 'ency', label: '花卉百科' },
+        { key: 'garden', label: '花园助手' },
+        { key: 'stats', label: '分类统计' },
+        { key: 'records', label: '识别记录' },
+        { key: 'help', label: '帮助' },
+        { key: 'settings', label: '设置' }
+      ]
+))
 
 const switchNav = (key) => {
   if (key === nav.value) return
   if (nav.value === 'recognize') stopCamera()
   nav.value = key
+  // 切页时按需刷新，保证管理端看到的是最新全局数据
+  if (key === 'overview') {
+    loadStats()
+    loadUsers()
+    loadRecords()
+  } else if (key === 'users') {
+    loadUsers()
+  } else if (key === 'stats') {
+    loadStats()
+  } else if (key === 'records') {
+    loadRecords()
+  }
   window.scrollTo({ top: 0 })
 }
+
+// 管理端整套配色与用户端不同：给 body 加类，并回到该角色的默认首页
+watch(isAdmin, (v) => {
+  document.body.classList.toggle('admin-body', !!v)
+  if (user.value) nav.value = v ? 'overview' : 'recognize'
+}, { immediate: true })
 
 /** 概览里的花名 → 切到图鉴并打开详情 */
 const goFlower = async (cls) => {
@@ -914,6 +1048,19 @@ const cls = ref('')
 const totalPages = computed(() => Math.max(1, Math.ceil(recordsTotal.value / pageSize.value)))
 const selectedIds = ref([])
 const stats = reactive({ total_records: 0, classes: [] })
+
+// ===== 管理端概览指标 =====
+const adminCount = computed(() => users.value.filter((u) => u.role === 'admin').length)
+const avgConfidence = computed(() => {
+  const total = stats.total_records || 0
+  if (!total || !stats.classes.length) return '—'
+  const weighted = stats.classes.reduce((sum, s) => sum + s.count * s.avg_confidence, 0)
+  return (weighted / total * 100).toFixed(1) + '%'
+})
+const distWidth = (count) => {
+  const max = Math.max(...stats.classes.map((s) => s.count), 1)
+  return Math.max(6, Math.round(count / max * 100)) + '%'
+}
 const health = reactive({ ok: false, text: '检测服务状态…' })
 
 // ===== 用户管理（管理员） =====

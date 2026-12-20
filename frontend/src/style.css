@@ -1659,3 +1659,466 @@ tbody td .thumb {
   line-height: 1.9;
   color: #5a4a42;
 }
+
+/* ============================================================
+   角色区分：管理端（深色控制台） / 用户端（花卉主题）
+   ============================================================ */
+
+/* ===== 登录页：两种入口说明 ===== */
+.login-roles {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 18px;
+}
+
+.login-role {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.login-role b {
+  font-size: 13px;
+}
+
+.login-role-admin {
+  background: #1f2a3c;
+  color: #cdb98d;
+  border-left: 4px solid #c8a24a;
+}
+
+.login-role-admin b {
+  color: #f0d9a1;
+}
+
+.login-role-user {
+  background: #fdeef4;
+  color: #8a5f70;
+  border-left: 4px solid #e8789e;
+}
+
+.login-role-user b {
+  color: #b2385f;
+}
+
+/* ===== 顶栏角色标记 ===== */
+.role-mark {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  border-radius: 5px;
+  position: relative;
+}
+
+.role-mark-user {
+  background: var(--flower);
+}
+
+.role-mark-admin {
+  background: linear-gradient(135deg, #24405f, #0f1d30);
+  box-shadow: inset 0 0 0 2px #c8a24a;
+}
+
+/* 管理端用一个金色菱形代替小花瓣 */
+.role-mark-admin::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: #e6c980;
+  transform: rotate(45deg);
+}
+
+.chip-user {
+  background: var(--pink-soft);
+  color: #a83a63;
+}
+
+.chip-admin {
+  background: #1f2a3c;
+  color: #f0d9a1;
+  letter-spacing: 0.5px;
+  box-shadow: inset 0 0 0 1px rgba(200, 162, 74, 0.55);
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pink-soft);
+  color: #a83a63;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.userchip-admin {
+  background: #1f2a3c;
+  color: #e6dfcd;
+  box-shadow: 0 4px 12px rgba(22, 38, 60, 0.28);
+}
+
+.userchip-admin .avatar {
+  background: #c8a24a;
+  color: #1f2a3c;
+}
+
+.userchip-admin .link {
+  color: #f0a89c;
+}
+
+/* ===== 管理端提示条 ===== */
+.admin-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: -4px 0 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #1f2a3c, #2c4260);
+  color: #cdd8e6;
+  font-size: 13px;
+  border-left: 4px solid #c8a24a;
+}
+
+.admin-strip-tag {
+  background: #c8a24a;
+  color: #1f2a3c;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+}
+
+.admin-strip .link {
+  color: #f0d9a1;
+  margin-left: auto;
+}
+
+/* ===== 标签栏：管理端标签带「管理」角标 ===== */
+.nav-bar-admin {
+  background: rgba(234, 238, 245, 0.94);
+}
+
+.nav-tab-admin {
+  border-style: dashed;
+}
+
+.nav-tag {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #c8a24a;
+  color: #1f2a3c;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.nav-tab.active .nav-tag {
+  background: #f0d9a1;
+}
+
+/* ===== 管理端整页配色 ===== */
+.admin-mode {
+  max-width: 1280px;
+  --pink: #2f4f7a;
+  --pink-deep: #1f3556;
+  --pink-mid: #5b7aa8;
+  --pink-soft: #e9eff8;
+  --cream: #eaeef5;
+  --ink: #22303f;
+  --ink-2: #43536b;
+  --muted: #6d7d92;
+  --line: #dbe3ef;
+  --line-pink: #dbe3ef;
+  --shadow: 0 10px 26px rgba(22, 38, 60, 0.08);
+}
+
+body.admin-body {
+  background-color: #e7ebf3;
+  background-image:
+    linear-gradient(rgba(47, 79, 122, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 79, 122, 0.05) 1px, transparent 1px),
+    radial-gradient(circle at 90% 4%, rgba(200, 162, 74, 0.16) 0 90px, transparent 91px),
+    radial-gradient(circle at 4% 94%, rgba(47, 79, 122, 0.10) 0 70px, transparent 71px);
+  background-size: 34px 34px, 34px 34px, auto, auto;
+  background-attachment: fixed;
+}
+
+.admin-mode .hero h1 {
+  color: #1f3556;
+}
+
+/* 管理端不用小花，改用方形徽标 */
+.admin-mode .hero h1::before {
+  display: none;
+}
+
+.admin-mode .hero .sub {
+  color: #6d7d92;
+}
+
+.admin-mode .hero::after {
+  background: linear-gradient(90deg, #24405f, #5b7aa8 55%, #c8a24a);
+}
+
+.admin-mode .card {
+  border-radius: 12px;
+  border-color: #dbe3ef;
+}
+
+.admin-mode .card::before {
+  background: linear-gradient(90deg, #24405f, #5b7aa8 60%, #c8a24a);
+}
+
+.admin-mode .card h2 {
+  color: #1f3556;
+}
+
+.admin-mode .card h2::before {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #24405f, #c8a24a);
+  transform: rotate(45deg);
+}
+
+.admin-mode .nav-tab {
+  border-color: #cfdbea;
+  color: #3d4f68;
+  border-radius: 10px;
+}
+
+/* 管理端标签前不放花 */
+.admin-mode .nav-tab::before {
+  display: none;
+}
+
+.admin-mode .nav-tab:hover {
+  border-color: #8fa6c2;
+  color: #1f3556;
+  box-shadow: 0 4px 10px rgba(22, 38, 60, 0.12);
+}
+
+.admin-mode .nav-tab.active {
+  background: linear-gradient(135deg, #2c4a6f, #16263c);
+  border-color: #16263c;
+  color: #f4e3b6;
+  box-shadow: 0 4px 12px rgba(22, 38, 60, 0.30);
+}
+
+.admin-mode .btn.primary {
+  background: linear-gradient(135deg, #33577f, #16263c);
+  box-shadow: 0 6px 14px rgba(22, 38, 60, 0.28);
+}
+
+.admin-mode .btn.primary:hover:not(:disabled) {
+  box-shadow: 0 8px 18px rgba(22, 38, 60, 0.36);
+}
+
+.admin-mode .btn.ghost {
+  background: #e6edf7;
+  color: #2b4a70;
+}
+
+.admin-mode .btn.ghost:hover:not(:disabled) {
+  background: #d8e3f2;
+  color: #1f3556;
+}
+
+.admin-mode thead th {
+  background: #e8eef7;
+  color: #33455e;
+}
+
+.admin-mode tbody td {
+  border-bottom-color: #e7edf5;
+}
+
+.admin-mode tbody tr:hover {
+  background: #f4f8fd;
+}
+
+.admin-mode .stat,
+.admin-mode .ov-col,
+.admin-mode .help-item,
+.admin-mode .result dl div {
+  background: #f2f6fb;
+  border-color: #e2e9f3;
+}
+
+.admin-mode .stat strong,
+.admin-mode .result .flower {
+  color: #1f3556;
+}
+
+.admin-mode .tabs {
+  background: #e6edf7;
+}
+
+.admin-mode .tab {
+  color: #43536b;
+}
+
+.admin-mode .tab.active {
+  color: #1f3556;
+}
+
+.admin-mode .dropzone {
+  background-color: #f2f6fb;
+  background-image: none;
+  border-color: #c2d2e6;
+}
+
+.admin-mode .dropzone:hover {
+  background: #eaf1fa;
+  border-color: #7f9cc0;
+}
+
+/* 管理端不放小花与吉祥物，保持控制台的正式感 */
+.admin-mode .dropzone::after,
+.admin-mode .mascot-wrap {
+  display: none;
+}
+
+.admin-mode .bar {
+  background: #e4ebf5;
+}
+
+.admin-mode .bar span {
+  background: linear-gradient(90deg, #5b7aa8, #16263c);
+}
+
+.admin-mode .link {
+  color: #2b4a70;
+}
+
+/* 提示条在深色底上，链接需保持金色可读 */
+.admin-mode .admin-strip .link {
+  color: #f0d9a1;
+}
+
+.admin-mode .ency-card,
+.admin-mode .region-item,
+.admin-mode .ov-flower,
+.admin-mode .flower-tab {
+  background: #fff;
+  border-color: #dbe3ef;
+}
+
+/* ===== 管理概览仪表盘 ===== */
+.admin-dash {
+  margin-bottom: 20px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.kpi {
+  background: #fff;
+  border: 1px solid #dbe3ef;
+  border-top: 3px solid #c8a24a;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 6px 18px rgba(22, 38, 60, 0.06);
+}
+
+.kpi span {
+  font-size: 13px;
+  color: #43536b;
+}
+
+.kpi strong {
+  font-size: 28px;
+  color: #1f3556;
+  letter-spacing: 0.5px;
+}
+
+.kpi em {
+  font-style: normal;
+  font-size: 12px;
+  color: #7b8a9e;
+}
+
+.dist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dist-row {
+  display: grid;
+  grid-template-columns: 76px 1fr 70px 130px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.dist-name {
+  color: #22303f;
+}
+
+.dist-bar {
+  height: 12px;
+  background: #e4ebf5;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.dist-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #33577f, #c8a24a);
+}
+
+.dist-num {
+  color: #1f3556;
+  font-weight: 600;
+  text-align: right;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .dist-row {
+    grid-template-columns: 64px 1fr 64px;
+  }
+
+  .dist-row .small {
+    display: none;
+  }
+}
